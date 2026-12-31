@@ -24,9 +24,12 @@ input:focus,select:focus{border-color:var(--sec);box-shadow:0 0 0 3px color-mix(
 .lock{pointer-events:none;background:var(--soft);font-weight:600}
 .g1{max-width:230px}
 .steps{display:flex;gap:6px;margin-bottom:18px}
-.steps span{flex:1;text-align:center;font-size:12px;font-weight:700;padding:8px 4px;border-radius:10px;background:var(--soft);color:var(--mut)}
-.steps .on{background:var(--pri);color:#fff}
+.steps button{flex:1;border:0;font:inherit;text-align:center;font-size:12px;font-weight:700;padding:10px 4px;border-radius:10px;background:var(--soft);color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.steps .on{background:var(--pri);color:#fff;animation:glow .6s}
 .steps .done{background:color-mix(in srgb,var(--sec) 15%,#fff);color:var(--sec)}
+@keyframes glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--sec) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes blink{0%{opacity:0;transform:translateY(8px)}35%{opacity:1}50%{opacity:.55}100%{opacity:1;transform:none}}
+.flash{animation:blink .4s ease-out}
 .sec{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
 .sec h2{margin:0;font-size:17px;color:var(--pri)}
 .chip{background:var(--soft);border:1px solid var(--bd);border-radius:20px;padding:4px 12px;font-size:13px;color:var(--mut)}
@@ -42,21 +45,29 @@ td input{padding:9px 10px}
 .nm.ok{color:var(--sec);border-color:var(--sec)}
 .id.newid{border-color:var(--warn)}
 .nm.new{background:var(--card);color:var(--tx);border-color:var(--warn);font-weight:500}
-.rows{border:1px solid var(--bd);border-radius:12px;padding:0 10px;max-height:62vh;overflow:auto}
-.rh,.r{display:grid;gap:6px;align-items:center}
-.rh{display:none;padding:10px 0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
-.r{padding:8px 0;border-top:1px solid var(--bd);grid-template-columns:26px 1fr 1fr 32px;grid-template-areas:"sr it it del" "sr a b del"}
-.r:first-child{border-top:0}
-.r .sr{grid-area:sr;text-align:center;font-weight:700;color:var(--pri)}
-.r .it{grid-area:it}.r .q{grid-area:a}.r .j,.r .w{grid-area:b}.r .del{grid-area:del}
-.r input{padding:9px 10px}
-.it.bad{border-color:var(--err)}
+.rows{border:1px solid var(--bd);border-radius:12px;padding:0 6px;max-height:62vh;overflow:auto}
+.rh,.r{display:grid;gap:4px;align-items:center;grid-template-columns:var(--cols)}
+.prod{--cols:20px 1fr 56px 46px 26px}
+.disp{--cols:20px 1fr 52px 90px 26px}
+.rh{padding:9px 0;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--mut)}
+.rh span{overflow:hidden;white-space:nowrap}
+.r{padding:6px 0;border-top:1px solid var(--bd);grid-template-areas:"sr it a b del"}
+.r .sr{grid-area:sr;text-align:center;font-weight:700;font-size:13px;color:var(--pri)}
+.r .it{grid-area:it}.r .q{grid-area:a}.r .j,.r .w{grid-area:b}.r .del{grid-area:del;width:26px;height:30px;border-radius:8px;font-size:14px}
+.r input,.r select{padding:9px 5px;font-size:14px;border-radius:8px;min-width:0}
+.r select{padding:9px 2px;font-size:12.5px;text-overflow:ellipsis}
+.it.bad{border-color:var(--err);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 @media(min-width:641px){
+  .rows{padding:0 10px}
+  .rh,.r{gap:6px}
+  .rh{font-size:11px;letter-spacing:.5px}
   .prod{--cols:36px 1fr 130px 100px 34px}
-  .disp{--cols:36px 1fr 120px 1fr 34px}
-  .rh,.r{grid-template-columns:var(--cols)}
-  .rh{display:grid}
-  .r{grid-template-areas:"sr it a b del"}
+  .disp{--cols:36px 1fr 120px 220px 34px}
+  .r input,.r select{padding:9px 10px;font-size:16px}
+  .r select{font-size:15px}
+  .r .sr{font-size:15px}
+  .r .del{width:34px;height:34px;border-radius:50%;font-size:16px}
 }
 .btn{border:0;border-radius:10px;padding:12px 22px;font-size:15px;font-weight:600;cursor:pointer;transition:.15s}
 .btn:disabled{opacity:.7;cursor:default}
@@ -95,6 +106,7 @@ body.guest{min-height:100vh;min-height:100dvh;display:flex;align-items:center;ju
 
 @media(max-width:640px){
   body{padding:0 6px 24px}
+  .steps button{font-size:11.5px;padding:10px 2px}
   .hero{padding:18px 16px 48px;border-radius:0 0 18px 18px}
   .hero h1{font-size:20px}
   .hero p{font-size:13px}
@@ -135,7 +147,7 @@ body.guest{min-height:100vh;min-height:100dvh;display:flex;align-items:center;ju
   </div>
 
   <div class="card">
-    <div class="steps"><span id="s1" class="on">1 · Emp</span><span id="s2">2 · Production</span><span id="s3">3 · Dispatch</span></div>
+    <div class="steps"><button type="button" id="s1" class="on">1 · Emp</button><button type="button" id="s2">2 · Production</button><button type="button" id="s3">3 · Dispatch</button></div>
 
     <section id="p1">
       <div class="g1"><label>Date</label><input type="date" id="d1" readonly tabindex="-1" class="lock"></div>
@@ -198,7 +210,7 @@ function busy(btn,on,label){
 }
 
 let token = store.get('token') || '';
-let EMP = {}, ITEMS = new Map(), t2 = false, t3 = false;
+let EMP = {}, ITEMS = new Map(), DEPS = [], t2 = false, t3 = false, step = 1;
 
 async function api(body){
   const r = await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({...body,token})});
@@ -218,13 +230,18 @@ function loadDeps(){
   fillDeps(store.get('deps')||[]);
   api({action:'deps'}).then(d=>{store.set('deps',d.list);fillDeps(d.list)}).catch(()=>{});
 }
+function whereOpts(){return '<option value="">-- Select --</option>'+DEPS.map(d=>'<option>'+esc(d)+'</option>').join('')}
+function setDeps(list){
+  DEPS=list;
+  document.querySelectorAll('select.w').forEach(sl=>{const v=sl.value;sl.innerHTML=whereOpts();sl.value=v});
+}
 function setItems(list){
   ITEMS=new Map(list.map(i=>[i.toLowerCase(),i]));
   $('items').innerHTML=list.map(i=>'<option value="'+esc(i)+'">').join('');
   document.querySelectorAll('.noitems').forEach(e=>e.hidden=list.length>0);
 }
 function enter(c){
-  EMP=c.emp||{};setItems(c.items||[]);
+  EMP=c.emp||{};setItems(c.items||[]);setDeps(c.deps||store.get('deps')||[]);
   $('uname').textContent=c.name;$('udep').textContent=c.dep;
   document.body.classList.remove('guest');$('login').hidden=true;$('app').hidden=false;
   document.querySelectorAll('#tb .id').forEach(i=>i.dispatchEvent(new Event('input')));
@@ -289,14 +306,16 @@ function addRow(kind){
   r.className='r '+(kind==='p'?'prod':'disp');
   r.innerHTML='<span class="sr">'+(box.children.length+1)+'</span><input class="it" list="items" placeholder="Item" autocomplete="off">'+
     (kind==='p'
-      ?'<input class="q" type="number" min="0" inputmode="numeric" placeholder="Prod Qty"><input class="j" type="number" min="0" inputmode="numeric" placeholder="Rej">'
-      :'<input class="q" type="number" min="0" inputmode="numeric" placeholder="Disp. Qty"><input class="w" maxlength="60" placeholder="Where Disp." autocomplete="off">')+
+      ?'<input class="q" type="number" min="0" inputmode="numeric" placeholder="Qty"><input class="j" type="number" min="0" inputmode="numeric" placeholder="Rej">'
+      :'<input class="q" type="number" min="0" inputmode="numeric" placeholder="Qty"><select class="w">'+whereOpts()+'</select>')+
     '<button type="button" class="del" aria-label="Row hatayein">✕</button>';
   box.appendChild(r);
   const it=r.querySelector('.it');
   it.addEventListener('change',()=>{
     const v=it.value.trim(),c=ITEMS.get(v.toLowerCase());
-    if(c)it.value=c;it.classList.toggle('bad',!!v&&!c);count(kind);
+    if(c)it.value=c;
+    else if(v){it.value='';it.classList.add('bad');setTimeout(()=>it.classList.remove('bad'),700);toast('Item sirf list me se chunein')}
+    count(kind);
   });
   it.addEventListener('input',()=>count(kind));
   r.querySelector('.del').onclick=()=>{
@@ -344,19 +363,28 @@ function checkDisp(){
   for(const r of rows){
     if(!ITEMS.has(r.item.toLowerCase()))return{err:'SR '+r.sr+': Item list me se chunein'};
     if(!(Number(r.qty)>0))return{err:'SR '+r.sr+': Disp. Qty bharein'};
-    if(!r.x)return{err:'SR '+r.sr+': Where Disp. likhein'};
+    if(!DEPS.some(d=>d.toLowerCase()===r.x.toLowerCase()))return{err:'SR '+r.sr+': Where Disp. list me se chunein'};
   }
   return{rows};
 }
 
 // ---------- Steps ----------
 function show(n){
+  step=n;
   [1,2,3].forEach(i=>{$('p'+i).hidden=i!==n;$('s'+i).className=i===n?'on':i<n?'done':''});
+  const p=$('p'+n);p.classList.remove('flash');void p.offsetWidth;p.classList.add('flash');
   $('stat').textContent='';window.scrollTo({top:0});
 }
-$('n1').onclick=()=>{const r=checkEmp();if(r.err){toast(r.err);return}if(!t2)$('d2').value=$('d1').value;show(2)};
-$('n2').onclick=()=>{const r=checkProd();if(r.err){toast(r.err);return}if(!t3)$('d3').value=$('d2').value;show(3)};
-$('b2').onclick=()=>show(1);$('b3').onclick=()=>show(2);
+function go(n){
+  if(n===step)return;
+  if(n>=2&&!t2)$('d2').value=$('d1').value;
+  if(n>=3&&!t3)$('d3').value=$('d2').value;
+  show(n);
+}
+$('n1').onclick=()=>{const r=checkEmp();if(r.err){toast(r.err);return}go(2)};
+$('n2').onclick=()=>{const r=checkProd();if(r.err){toast(r.err);return}go(3)};
+$('b2').onclick=()=>go(1);$('b3').onclick=()=>go(2);
+[1,2,3].forEach(i=>{$('s'+i).onclick=()=>go(i)});
 $('add1').onclick=addEmp;$('add2').onclick=()=>addRow('p');$('add3').onclick=()=>addRow('d');
 $('d2').addEventListener('input',()=>{t2=true});$('d3').addEventListener('input',()=>{t3=true});
 
