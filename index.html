@@ -52,10 +52,6 @@ td input{padding:9px 10px}
 .rh{padding:9px 0;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--mut)}
 .rh span{overflow:hidden;white-space:nowrap}
 .r{padding:6px 0;border-top:1px solid var(--bd);grid-template-areas:"sr it a b del"}
-.all{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:11px 12px;background:var(--soft);border:1.5px solid var(--bd);border-radius:10px;font-size:14px;font-weight:600;text-transform:none;letter-spacing:0;color:var(--pri);cursor:pointer}
-.all input{width:22px;height:22px;padding:0;flex:none;accent-color:var(--sec);cursor:pointer}
-.r.lnk{background:color-mix(in srgb,var(--sec) 9%,transparent);border-radius:8px}
-.hint{margin:0 0 10px;font-size:12px;color:var(--mut)}
 .r .sr{grid-area:sr;text-align:center;font-weight:700;font-size:13px;color:var(--pri)}
 .r .it{grid-area:it}.r .q{grid-area:a}.r .j,.r .w{grid-area:b}.r .del{grid-area:del;width:26px;height:30px;border-radius:8px;font-size:14px}
 .r input,.r select{padding:9px 5px;font-size:14px;border-radius:8px;min-width:0}
@@ -171,7 +167,6 @@ body.guest{min-height:100vh;min-height:100dvh;display:flex;align-items:center;ju
       <div class="g1"><label>Date</label><input type="date" id="d2"></div>
       <div class="sec"><h2>📦 Production Detail</h2><span class="chip">Items: <b id="cp">0</b></span></div>
       <div class="stat err noitems" hidden>Is department ke item sheet me nahi mile. 'ITEM WITH GROUP' me department ka naam check karein.</div>
-      <label class="all"><input type="checkbox" id="cpall"><span>Sab items Dispatch me bhi copy karein</span></label>
       <div class="rows"><div class="rh prod"><span>SR</span><span>Item</span><span>Prod Qty</span><span>Rej</span><span></span></div><div id="pbox"></div></div>
       <div class="bar">
         <button type="button" class="btn ghost" id="add2">+ Row Add Karein</button>
@@ -183,7 +178,6 @@ body.guest{min-height:100vh;min-height:100dvh;display:flex;align-items:center;ju
       <div class="g1"><label>Date</label><input type="date" id="d3"></div>
       <div class="sec"><h2>🚚 Dispatch Detail</h2><span class="chip">Items: <b id="cd">0</b></span></div>
       <div class="stat err noitems" hidden>Is department ke item sheet me nahi mile. 'ITEM WITH GROUP' me department ka naam check karein.</div>
-      <p class="hint">Hare rows Production se aaye hain – item ya qty badal sakte hain. Where Disp. chunna zaroori hai.</p>
       <div class="rows"><div class="rh disp"><span>SR</span><span>Item</span><span>Disp. Qty</span><span>Where Disp.</span><span></span></div><div id="dbox"></div></div>
       <div class="bar">
         <button type="button" class="btn ghost" id="add3">+ Row Add Karein</button>
@@ -198,7 +192,7 @@ body.guest{min-height:100vh;min-height:100dvh;display:flex;align-items:center;ju
 <div id="msg"></div>
 
 <script>
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxVQdjlLh4XYdSmjTJAOOHUx4Qnb-4Hd3kqoVljWz_fx1bNv7tuUhnZZdloWHqMkVvT/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzVnxyKyIEsECth7dM62AUjf7vB9zqR9MZ0tRWjF20RO4n0VPabjwIMDZURAPS45Zn11g/exec;
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -216,7 +210,7 @@ function busy(btn,on,label){
 }
 
 let token = store.get('token') || '';
-let EMP = {}, ITEMS = new Map(), DEPS = [], t2 = false, t3 = false, step = 1, uid = 0;
+let EMP = {}, ITEMS = new Map(), DEPS = [], t2 = false, t3 = false, step = 1;
 
 async function api(body){
   const r = await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({...body,token})});
@@ -316,8 +310,6 @@ function addRow(kind){
       :'<input class="q" type="number" min="0" inputmode="numeric" placeholder="Qty"><select class="w">'+whereOpts()+'</select>')+
     '<button type="button" class="del" aria-label="Row hatayein">✕</button>';
   box.appendChild(r);
-  if(kind==='p')r.dataset.id=++uid;
-  else['.it','.q'].forEach(c=>r.querySelector(c).addEventListener('input',()=>{r.dataset.edited='1'}));
   const it=r.querySelector('.it');
   it.addEventListener('change',()=>{
     const v=it.value.trim(),c=ITEMS.get(v.toLowerCase());
@@ -327,39 +319,12 @@ function addRow(kind){
   });
   it.addEventListener('input',()=>count(kind));
   r.querySelector('.del').onclick=()=>{
-    if(box.children.length<=1){
-      r.querySelectorAll('input,select').forEach(i=>{i.checked=false;i.value='';i.classList.remove('bad')});
-      delete r.dataset.src;delete r.dataset.edited;r.classList.remove('lnk');
-    }else{r.remove();renum(box)}
+    if(box.children.length<=1)r.querySelectorAll('input,select').forEach(i=>{i.value='';i.classList.remove('bad')});
+    else{r.remove();renum(box)}
     count(kind);
   };
 }
 function renum(box){[...box.children].forEach((x,i)=>x.querySelector('.sr').textContent=i+1)}
-// Production me tick wali rows ko Dispatch page me utaarta hai
-function syncDisp(){
-  const box=$('dbox'),want=new Map();
-  [...$('pbox').children].forEach(r=>{
-    if(!$('cpall').checked)return;
-    const item=ITEMS.get(r.querySelector('.it').value.trim().toLowerCase()),q=Number(r.querySelector('.q').value||0);
-    if(item&&q>0)want.set(r.dataset.id,{item,q});
-  });
-  [...box.children].forEach(r=>{
-    const id=r.dataset.src;if(!id)return;
-    const w=want.get(id),mine=r.dataset.edited==='1';
-    if(w){if(!mine){r.querySelector('.it').value=w.item;r.querySelector('.q').value=w.q}want.delete(id)}
-    else if(!mine){
-      if(box.children.length>1)r.remove();
-      else{r.querySelectorAll('input,select').forEach(i=>{i.value=''});delete r.dataset.src;r.classList.remove('lnk')}
-    }else{delete r.dataset.src;r.classList.remove('lnk')}
-  });
-  want.forEach((w,id)=>{
-    let r=[...box.children].find(x=>!x.dataset.src&&![...x.querySelectorAll('input,select')].some(i=>i.value));
-    if(!r){addRow('d');r=box.lastElementChild}
-    r.dataset.src=id;delete r.dataset.edited;r.classList.add('lnk');
-    r.querySelector('.it').value=w.item;r.querySelector('.q').value=w.q;
-  });
-  renum(box);count('d');
-}
 function count(kind){
   const box=$(kind==='p'?'pbox':'dbox');
   $(kind==='p'?'cp':'cd').textContent=[...box.querySelectorAll('.it')].filter(i=>i.value.trim()).length;
@@ -415,7 +380,6 @@ function go(n){
   if(n===step)return;
   if(n>=2&&!t2)$('d2').value=$('d1').value;
   if(n>=3&&!t3)$('d3').value=$('d2').value;
-  if(n===3)syncDisp();
   show(n);
 }
 $('n1').onclick=()=>{const r=checkEmp();if(r.err){toast(r.err);return}go(2)};
@@ -431,7 +395,7 @@ function resetForm(){
   for(let i=0;i<3;i++){addRow('p');addRow('d')}
   $('d1').value=$('d2').value=$('d3').value=ymd(0);
   ['d2','d3'].forEach(i=>{$(i).max=ymd(0);$(i).min=ymd(31)});
-  $('cpall').checked=false;t2=t3=false;total();count('p');count('d');show(1);
+  t2=t3=false;total();count('p');count('d');show(1);
 }
 
 $('sub').onclick=async()=>{
